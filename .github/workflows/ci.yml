@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 3.9 는 최소 지원 버전. ast.unparse 가 3.9 에서 들어왔다.
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 소스 검증 (frontmatter, 에이전트 매핑)
+        run: python3 scripts/build.py --check
+
+      - name: 4개 플랫폼 빌드
+        run: python3 scripts/build.py
+
+      - name: dist 가 소스와 동기화됐는지 확인
+        run: |
+          if [ -n "$(git status --porcelain dist/)" ]; then
+            echo "dist/ 가 소스와 어긋남. 로컬에서 build.py 를 실행하고 커밋할 것:"
+            git status --porcelain dist/
+            git diff --stat dist/
+            exit 1
+          fi
+
+      - name: 추출 스크립트 자기 자신에 대해 실행 (smoke test)
+        run: |
+          python3 skills/python-structure-extraction/scripts/extract_functions.py \
+            scripts/build.py -o /tmp/inventory.json
+          python3 -c "
+          import json, sys
+          d = json.load(open('/tmp/inventory.json'))
+          assert d['functions'], '함수를 하나도 추출하지 못함'
+          assert all('priority' in f for f in d['functions']), 'priority 누락'
+          print('OK', len(d['functions']), 'functions')
+          "
+
+      - name: VERSION 과 매니페스트 일치 확인
+        run: |
+          python3 -c "
+          import json, pathlib
+          v = pathlib.Path('VERSION').read_text().strip()
+          for p in ['.claude-plugin/plugin.json', 'dist/claude-code/.claude-plugin/plugin.json']:
+              got = json.load(open(p))['version']
+              assert got == v, p + ': ' + got + ' != VERSION ' + v
+          m = json.load(open('.claude-plugin/marketplace.json'))
+          assert m['plugins'][0]['version'] == v, 'marketplace.json 버전 불일치'
+          print('OK version', v)
+          "
