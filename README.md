@@ -18,7 +18,7 @@
   <img alt="version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-informational">
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white">
   <img alt="4 platforms" src="https://img.shields.io/badge/platforms-claude--code%20%7C%20claude--desktop%20%7C%20codex--cli%20%7C%20codex--desktop-6f43e8">
-  <a href=".github/workflows/ci.yml"><img alt="ci" src="https://github.com/geonhee/pylens/actions/workflows/ci.yml/badge.svg"></a>
+  <a href=".github/workflows/ci.yml"><img alt="ci" src="https://github.com/SWHee/pylens/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -81,14 +81,14 @@ Target: **6 lines per function**, everything else deleted.
 **Claude Code**
 
 ```bash
-/plugin marketplace add geonhee/pylens
+/plugin marketplace add SWHee/pylens
 /plugin install pylens@pylens
 ```
 
 From a local clone (`dist/` is committed, so no build step is required):
 
 ```bash
-git clone https://github.com/geonhee/pylens
+git clone https://github.com/SWHee/pylens
 # then, inside Claude Code:
 /plugin marketplace add ./pylens
 /plugin install pylens@pylens
