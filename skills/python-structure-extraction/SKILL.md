@@ -1,6 +1,6 @@
 ---
 name: python-structure-extraction
-description: Python 파일에서 함수 인벤토리(시그니처, 데코레이터, 호출 관계, 분기·루프 수, 예외, 소스)를 AST로 결정적으로 추출한다. 파이썬 파일의 함수 목록이 필요하거나, 어떤 함수가 있는지 파악해야 하거나, 코드 리뷰·분석·문서화의 사실 기반이 필요할 때 이 스킬을 사용하라. "이 파일에 함수 뭐 있어", "함수 목록 뽑아줘", "구조 파악해줘" 같은 요청과, pylens-review의 Phase 1에서 트리거된다. 코드를 실행하거나 수정하는 작업에는 트리거하지 않는다.
+description: Python 파일에서 함수 인벤토리(시그니처, 데코레이터, 호출 관계, 분기·루프 수, 예외, 소스)를 AST로 결정적으로 추출한다. 사용자가 함수 목록·구조 자체를 원할 때만 단독으로 쓴다 — "이 파일에 함수 뭐 있어", "함수 목록 뽑아줘", "구조만 파악해줘". 그 밖에는 pylens-review의 Phase 1에서 호출된다. 리뷰·설명·학습 요청("이 파이썬 파일 설명해줘")에는 트리거하지 않는다 — 추출은 리뷰의 재료일 뿐이고 진입점은 pylens-review다. 코드를 실행하거나 수정하는 작업에도 트리거하지 않는다.
 ---
 
 # python-structure-extraction — AST 기반 함수 인벤토리
@@ -22,8 +22,13 @@ Python 파일 하나에서 **눈으로 읽어서는 놓치는 것**을 결정적
 ## 사용법
 
 ```bash
-python3 scripts/extract_functions.py TARGET.py -o inventory.json
+python3 {이 SKILL.md가 있는 디렉토리}/scripts/extract_functions.py TARGET.py -o inventory.json
 ```
+
+**경로는 스킬 디렉토리 기준이다.** cwd 기준이 아니다 — cwd는 리뷰 대상 프로젝트이지 이 스킬이 아니다.
+플랫폼마다 위치가 다르다: claude-code는 `skills/python-structure-extraction/scripts/`,
+claude-desktop은 `{스킬}/scripts/`, codex는 `prompts/scripts/`.
+실행 전에 파일이 실제로 있는지 확인하고, 없으면 찾아서 절대 경로로 부른다.
 
 옵션:
 - `-o, --out` — 출력 경로. 생략하면 stdout으로 JSON
@@ -85,7 +90,7 @@ python3 scripts/extract_functions.py TARGET.py -o inventory.json
 | 종료 코드 | 의미 | 대응 |
 |---------|------|------|
 | 0 | 정상 | — |
-| 2 | 파일 없음 | 경로를 확인한다. 비슷한 파일을 임의로 고르지 않는다 |
+| 2 | 파일을 열 수 없음 (없음 / 디렉토리 / 읽기 불가 / 디코딩 실패) | 경로를 확인한다. 비슷한 파일을 임의로 고르지 않는다 |
 | 3 | `SyntaxError` | 대상이 실행 환경보다 새 문법을 쓸 수 있다. 파싱 실패 줄과 파이썬 버전을 함께 보고한다 |
 
 `SyntaxError`가 났을 때 부분 파싱을 시도하지 않는다 —

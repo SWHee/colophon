@@ -24,12 +24,14 @@ jobs:
       - name: 4개 플랫폼 빌드
         run: python3 scripts/build.py
 
-      - name: dist 가 소스와 동기화됐는지 확인
+      - name: dist·매니페스트가 소스와 동기화됐는지 확인
         run: |
-          if [ -n "$(git status --porcelain dist/)" ]; then
-            echo "dist/ 가 소스와 어긋남. 로컬에서 build.py 를 실행하고 커밋할 것:"
-            git status --porcelain dist/
-            git diff --stat dist/
+          # .claude-plugin 을 함께 본다. 버전은 build.py 가 채우므로,
+          # 여기가 더러우면 VERSION 만 올리고 빌드를 빠뜨린 커밋이라는 뜻이다.
+          if [ -n "$(git status --porcelain dist/ .claude-plugin/)" ]; then
+            echo "dist/ 또는 .claude-plugin/ 이 소스와 어긋남. 로컬에서 build.py 를 실행하고 커밋할 것:"
+            git status --porcelain dist/ .claude-plugin/
+            git diff --stat dist/ .claude-plugin/
             exit 1
           fi
 
@@ -44,6 +46,21 @@ jobs:
           assert all('priority' in f for f in d['functions']), 'priority 누락'
           print('OK', len(d['functions']), 'functions')
           "
+
+      - name: 추출 스크립트 종료 코드 계약 확인 (SKILL.md 의 0/2/3 표)
+        run: |
+          # 종료 코드는 에이전트가 분기하는 유일한 신호다. 표와 어긋나면 대응이 틀어진다.
+          X="python3 skills/python-structure-extraction/scripts/extract_functions.py"
+          check() {  # $1=기대코드 $2=인자
+            $X "$2" >/dev/null 2>&1; got=$?
+            [ "$got" = "$1" ] || { echo "FAIL $2: 기대 $1, 실제 $got"; exit 1; }
+          }
+          printf 'def f(:\n' > /tmp/broken.py
+          check 0 scripts/build.py
+          check 2 /tmp/does-not-exist.py
+          check 2 skills          # 디렉토리
+          check 3 /tmp/broken.py  # SyntaxError
+          echo "OK exit codes 0/2/3"
 
       - name: VERSION 과 매니페스트 일치 확인
         run: |

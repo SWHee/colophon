@@ -12,6 +12,7 @@ import argparse
 import ast
 import json
 import sys
+import tokenize
 
 # 20개를 넘어가면 학습자가 한 번에 소화하지 못하므로 primary/secondary로 나눈다.
 DEFAULT_MAX_PRIMARY = 20
@@ -39,8 +40,11 @@ def _own_body(node):
 
     ast.walk 를 그대로 쓰면 중첩 함수의 호출·분기·루프가 부모 함수의 것으로 집계된다.
     그러면 헬퍼를 품은 함수가 실제보다 복잡해 보이고, 중첩 함수는 자기 몫을 두 번 계산당한다.
+
+    body 에서 시작하는 이유: iter_child_nodes 는 데코레이터·기본인자·반환 애노테이션까지
+    포함한다. @app.route("/x") 가 '본문에서 호출한 함수'로 잡히면 호출 관계가 오염된다.
     """
-    stack = list(ast.iter_child_nodes(node))
+    stack = list(node.body)
     while stack:
         current = stack.pop(0)  # 등장 순서를 유지한다. 읽는 순서가 곧 흐름이다
         yield current
@@ -80,7 +84,10 @@ def _count(node, types):
 
 
 def _describe(node, kind, source_lines):
-    body_src = "\n".join(source_lines[node.lineno - 1 : node.end_lineno])
+    # node.lineno 는 def 줄을 가리킨다. 그대로 자르면 데코레이터가 소스에서 사라져,
+    # 데코레이터를 놓치지 않으려고 만든 스크립트가 정작 소스에서 그것을 지워버린다.
+    start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+    body_src = "\n".join(source_lines[start - 1 : node.end_lineno])
     return {
         "name": node.name,
         "lineno": node.lineno,
@@ -169,9 +176,20 @@ def _assign_priority(functions, max_primary):
     return functions  # 원래 줄 순서를 유지한다. 순서 재배치는 편집자의 판단 영역이다.
 
 
+def _read_source(path):
+    """BOM 과 `# -*- coding: -*-` 쿠키를 CPython 과 같은 규칙으로 처리해 읽는다.
+
+    utf-8 로 못 박으면 BOM 붙은 파일과 euc-kr 로 선언된 파일이 파싱 실패로 잡힌다.
+    정작 그 파일들은 파이썬이 정상 실행하는 파일이라, 학습자는 멀쩡한 코드에서 실패를 본다.
+    """
+    with open(path, "rb") as fh:
+        encoding, _ = tokenize.detect_encoding(fh.readline)
+    with open(path, "r", encoding=encoding) as fh:
+        return fh.read()
+
+
 def extract(path, max_primary=DEFAULT_MAX_PRIMARY):
-    with open(path, "r", encoding="utf-8") as fh:
-        source = fh.read()
+    source = _read_source(path)
     tree = ast.parse(source, filename=path)
     lines = source.splitlines()
     functions = _assign_priority(_walk_functions(tree, lines), max_primary)
@@ -197,8 +215,12 @@ def main():
     except FileNotFoundError:
         print("파일을 찾을 수 없음: {}".format(args.target), file=sys.stderr)
         return 2
+    except (OSError, UnicodeDecodeError) as exc:
+        # 디렉토리·권한 없음·해독 불가 모두 '대상 경로를 다시 확인하라'는 같은 대응으로 수렴한다.
+        print("파일을 읽을 수 없음: {} ({})".format(args.target, type(exc).__name__), file=sys.stderr)
+        return 2
     except SyntaxError as exc:
-        print("파싱 실패 (line {}): {}".format(exc.lineno, exc.msg), file=sys.stderr)
+        print("파싱 실패 (line {}): {}".format(exc.lineno or "?", exc.msg), file=sys.stderr)
         print("대상 파일이 현재 파이썬({})보다 새 문법을 쓸 수 있음".format(
             ".".join(map(str, sys.version_info[:2]))), file=sys.stderr)
         return 3

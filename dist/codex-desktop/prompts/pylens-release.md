@@ -6,8 +6,8 @@
 
 # pylens-release — 버전 관리와 멀티플랫폼 배포
 
-**실행 모드: 서브 에이전트 단독** (`release-manager`, `model: "opus"`).
-릴리스는 순차 절차라 병렬화할 부분이 없고, 팀 조율 비용이 이득보다 크다.
+`release-manager` 역할 하나가 처음부터 끝까지 수행한다 — 서브에이전트가 있으면 그것으로,
+없으면 직접. 릴리스는 순차 절차라 나눌 것이 없다.
 
 ## 단일 소스 원칙
 
@@ -61,7 +61,9 @@ Codex에는 스킬 frontmatter 트리거가 없으므로 description을 프롬�
 2. **bump 결정** — `git log $(git describe --tags --abbrev=0)..HEAD --oneline`
 3. **`VERSION` 갱신**
 4. **`CHANGELOG.md` 갱신** — Keep a Changelog 형식으로 최상단에 새 섹션
-5. **빌드** — `python3 scripts/build.py` → 4개 플랫폼 산출물 확인
+5. **빌드** — `python3 scripts/build.py --check`로 frontmatter·매핑을 먼저 검증한 뒤
+   `python3 scripts/build.py` → 4개 플랫폼 산출물 확인. `.claude-plugin/marketplace.json`도 빌드가 갱신하므로
+   커밋 대상에 포함한다
 6. **커밋 + 태그** — `chore: release vX.Y.Z` / `git tag vX.Y.Z`
 7. **보고** — 버전, 변경 요약, 빌드된 플랫폼, 다음 명령(`git push --follow-tags`)
 

@@ -23,6 +23,9 @@ DIST = ROOT / "dist"
 
 PLATFORMS = ["claude-code", "claude-desktop", "codex-cli", "codex-desktop"]
 
+# 소스 옆에 생기는 부산물. 배포물에 실리면 zip 에만 남아 git 으로는 보이지 않는다.
+JUNK = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
+
 # Claude Desktop 과 Codex 에는 서브에이전트 개념이 없다.
 # 두 플랫폼에서는 에이전트 정의를 스킬 쪽으로 접어 넣어야 역할 분리가 살아남는다.
 SKILL_AGENTS = {
@@ -41,17 +44,26 @@ def read_version():
     return (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 
-def sync_marketplace(version):
-    """marketplace.json 의 버전을 VERSION 에 맞춘다.
+def _write_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def sync_manifests(version):
+    """marketplace.json 과 plugin.json 의 버전을 VERSION 에 맞춘다.
 
     버전 문자열이 여러 파일에 흩어지면 반드시 한 곳이 뒤처지고,
     뒤처진 쪽을 보고 설치한 사용자만 구버전을 받는다. VERSION 하나만 손으로 고친다.
     """
-    path = ROOT / ".claude-plugin" / "marketplace.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
+    market = ROOT / ".claude-plugin" / "marketplace.json"
+    data = json.loads(market.read_text(encoding="utf-8"))
     for plugin in data.get("plugins", []):
         plugin["version"] = version
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _write_json(market, data)
+
+    manifest_path = ROOT / ".claude-plugin" / "plugin.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["version"] = version
+    _write_json(manifest_path, manifest)
 
 
 def split_frontmatter(text):
@@ -71,10 +83,15 @@ def split_frontmatter(text):
     meta = {}
     key = None
     for line in raw.split("\n"):
+        if line.startswith("#"):
+            continue
         if line and not line[0].isspace() and ":" in line:
             key, _, value = line.partition(":")
             key = key.strip()
-            meta[key] = value.strip()
+            value = value.strip()
+            if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]  # 따옴표는 YAML 문법이지 값의 일부가 아니다
+            meta[key] = value
         elif key and line.strip():
             # 여러 줄에 걸친 값 이어붙이기
             meta[key] = (meta[key] + " " + line.strip()).strip()
@@ -118,7 +135,9 @@ def copy_bundled(skill_dir, target):
                 )
             )
         if sub.is_dir():
-            shutil.copytree(sub, dest)
+            shutil.copytree(sub, dest, ignore=JUNK)
+        elif sub.name in (".DS_Store",):
+            continue
         else:
             shutil.copy2(sub, dest)
 
@@ -127,15 +146,13 @@ def build_claude_code(version):
     """네이티브 플러그인 형식. 소스 구조를 거의 그대로 쓴다."""
     out = DIST / "claude-code"
     reset(out)
-    shutil.copytree(SRC_SKILLS, out / "skills")
-    shutil.copytree(SRC_AGENTS, out / "agents")
+    shutil.copytree(SRC_SKILLS, out / "skills", ignore=JUNK)
+    shutil.copytree(SRC_AGENTS, out / "agents", ignore=JUNK)
 
     manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     manifest["version"] = version
     (out / ".claude-plugin").mkdir()
-    (out / ".claude-plugin" / "plugin.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _write_json(out / ".claude-plugin" / "plugin.json", manifest)
     return out
 
 
@@ -152,10 +169,12 @@ def build_claude_desktop(version):
         target.mkdir(parents=True)
         copy_bundled(skill_dir, target)
 
+        # 값을 JSON 문자열로 감싼다. YAML 의 큰따옴표 스칼라와 규칙이 같아,
+        # 콜론·따옴표가 든 description 도 깨지지 않고 그대로 실린다.
         parts = [
             "---",
-            "name: {}".format(name),
-            "description: {}".format(meta.get("description", "")),
+            "name: {}".format(json.dumps(name, ensure_ascii=False)),
+            "description: {}".format(json.dumps(meta.get("description", ""), ensure_ascii=False)),
             "---",
             "",
             "<!-- pylens v{} · built for claude-desktop -->".format(version),
@@ -280,7 +299,8 @@ def _zip_dir(src, dest):
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
         for path in sorted(src.rglob("*")):
             if path.is_file():
-                zf.write(path, path.relative_to(src))
+                # zip 엔트리 경로는 항상 '/' 구분자다. Windows 에서 빌드해도 같은 zip 이 나와야 한다.
+                zf.write(path, path.relative_to(src).as_posix())
 
 
 def main():
@@ -294,8 +314,17 @@ def main():
     problems = []
     for skill_dir, meta, _ in iter_skills():
         for key in ("name", "description"):
-            if not meta.get(key):
+            value = meta.get(key, "")
+            if not value:
                 problems.append("skills/{}/SKILL.md: frontmatter '{}' 누락".format(skill_dir.name, key))
+            elif value[0] in "|>&*":
+                # 블록 스칼라·앵커는 이 빌더의 한 줄 파서가 뭉갠다.
+                # 조용히 뭉개진 값이 4개 플랫폼에 그대로 실리느니 빌드를 세운다.
+                problems.append(
+                    "skills/{}/SKILL.md: '{}' 값이 '{}' 로 시작 — 한 줄 값만 지원한다".format(
+                        skill_dir.name, key, value[0]
+                    )
+                )
         if meta.get("name") and meta["name"] != skill_dir.name:
             problems.append(
                 "skills/{}: frontmatter name '{}' 이 디렉토리명과 다름".format(skill_dir.name, meta["name"])
@@ -322,7 +351,12 @@ def main():
 
     targets = [args.platform] if args.platform else PLATFORMS
     DIST.mkdir(exist_ok=True)
-    sync_marketplace(version)
+    if args.platform:
+        # 부분 빌드에서 버전을 올리면 매니페스트만 새 버전이 되고 나머지 플랫폼 산출물은 구버전에 머문다.
+        # 그 상태로 커밋되면 marketplace 가 없는 버전을 가리킨다.
+        print("warn  부분 빌드 — 버전 매니페스트는 갱신하지 않는다. 배포 전 전체 빌드 필요.", file=sys.stderr)
+    else:
+        sync_manifests(version)
     for platform in targets:
         if platform == "claude-code":
             out = build_claude_code(version)

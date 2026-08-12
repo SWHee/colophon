@@ -1,14 +1,14 @@
 ---
-name: pylens-release
-description: pylens 플러그인의 버전을 올리고 claude-code / claude-desktop / codex-cli / codex-desktop 4개 플랫폼용 배포 산출물을 빌드한다. "릴리스해줘", "버전 올려줘", "배포 준비", "빌드해줘", "새 버전 내자", "CHANGELOG 업데이트", "태그 만들어줘", "플랫폼별로 빌드", "0.2.0으로 올려" 같은 요청에 반드시 이 스킬을 사용하라. 재실행·수정 요청("빌드만 다시", "버전 되돌려", "dist 다시 만들어")도 이 스킬로 처리한다. 리뷰 워크플로우(pylens-review)와는 별개다.
+name: "pylens-release"
+description: "pylens 플러그인의 버전을 올리고 claude-code / claude-desktop / codex-cli / codex-desktop 4개 플랫폼용 배포 산출물을 빌드한다. \"릴리스해줘\", \"버전 올려줘\", \"배포 준비\", \"빌드해줘\", \"새 버전 내자\", \"CHANGELOG 업데이트\", \"태그 만들어줘\", \"플랫폼별로 빌드\", \"0.2.0으로 올려\" 같은 요청에 반드시 이 스킬을 사용하라. 재실행·수정 요청(\"빌드만 다시\", \"버전 되돌려\", \"dist 다시 만들어\")도 이 스킬로 처리한다. 리뷰 워크플로우(pylens-review)와는 별개다."
 ---
 
 <!-- pylens v0.1.0 · built for claude-desktop -->
 
 # pylens-release — 버전 관리와 멀티플랫폼 배포
 
-**실행 모드: 서브 에이전트 단독** (`release-manager`, `model: "opus"`).
-릴리스는 순차 절차라 병렬화할 부분이 없고, 팀 조율 비용이 이득보다 크다.
+`release-manager` 역할 하나가 처음부터 끝까지 수행한다 — 서브에이전트가 있으면 그것으로,
+없으면 직접. 릴리스는 순차 절차라 나눌 것이 없다.
 
 ## 단일 소스 원칙
 
@@ -62,7 +62,9 @@ Codex에는 스킬 frontmatter 트리거가 없으므로 description을 프롬�
 2. **bump 결정** — `git log $(git describe --tags --abbrev=0)..HEAD --oneline`
 3. **`VERSION` 갱신**
 4. **`CHANGELOG.md` 갱신** — Keep a Changelog 형식으로 최상단에 새 섹션
-5. **빌드** — `python3 scripts/build.py` → 4개 플랫폼 산출물 확인
+5. **빌드** — `python3 scripts/build.py --check`로 frontmatter·매핑을 먼저 검증한 뒤
+   `python3 scripts/build.py` → 4개 플랫폼 산출물 확인. `.claude-plugin/marketplace.json`도 빌드가 갱신하므로
+   커밋 대상에 포함한다
 6. **커밋 + 태그** — `chore: release vX.Y.Z` / `git tag vX.Y.Z`
 7. **보고** — 버전, 변경 요약, 빌드된 플랫폼, 다음 명령(`git push --follow-tags`)
 
@@ -178,10 +180,10 @@ pylens 플러그인 자체의 **버전을 올리고 4개 플랫폼용 산출물�
 | 이전 태그 없음 (첫 릴리스) | 전체 커밋 로그로 CHANGELOG를 만들고 `v0.1.0`을 기본값으로 제안한다 |
 | 커밋 로그로 bump 판단 불가 | `patch`를 제안하되 판단 근거가 부족하다고 명시하고 사용자 확인을 받는다 |
 
-#### 팀 통신 프로토콜
+#### 전달 프로토콜
 
-이 에이전트는 **서브 에이전트 모드로 단독 실행**한다. 팀에 속하지 않는다.
-릴리스는 순차적 절차이고 병렬화할 부분이 없어 팀 조율 비용이 이득보다 크다.
+이 역할은 **처음부터 끝까지 혼자 수행**한다. 릴리스는 순차 절차라 나눌 것이 없다.
+서브에이전트가 없는 플랫폼에서도 절차는 그대로다.
 
 - **수신:** 오케스트레이터(또는 사용자)로부터 `bump`, `dry_run`
 - **발신:** 반환값으로 릴리스 결과 요약

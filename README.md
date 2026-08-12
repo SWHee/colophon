@@ -1,152 +1,197 @@
-# pylens
+<h1 align="center">pylens</h1>
 
-Python 파일 하나를 **함수 단위로 세 개의 렌즈**를 통해 리뷰해, 학습자에게 핵심만 전달합니다.
+<p align="center">
+  Read one Python file through three separate lenses — <b>concept</b>, <b>syntax</b>, <b>logic</b> —<br/>
+  and get back six lines per function that a learner will actually finish reading.
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img src="assets/hero-light.svg" alt="One Python file passes through three lenses — concept, syntax, logic — and comes out as one compact review" width="880">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-informational">
+  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white">
+  <img alt="4 platforms" src="https://img.shields.io/badge/platforms-claude--code%20%7C%20claude--desktop%20%7C%20codex--cli%20%7C%20codex--desktop-6f43e8">
+  <a href=".github/workflows/ci.yml"><img alt="ci" src="https://github.com/geonhee/pylens/actions/workflows/ci.yml/badge.svg"></a>
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.ko.md">한국어</a>
+</p>
+
+---
+
+A normal code review looks for **things to fix**. pylens looks for **things to learn**.
+It is not a linter and not a bug hunter — it is a reading tutor for code you did not write.
 
 ```
-파일 경로 하나  →  함수별 리뷰
-                   개념 — 왜 이 함수가 있는가
-                   문법 — 여기 쓰인 파이썬은 무엇인가
-                   동작 — 실제로 무슨 일이 일어나는가
+one file path  →  per-function review
+                  concept — why does this function exist
+                  syntax  — what Python is being used here
+                  logic   — what actually happens at runtime
 ```
 
-일반적인 코드 리뷰가 "고칠 곳"을 찾는다면, pylens는 **"배울 것"** 을 찾습니다.
-버그 헌팅 도구가 아니라 코드 읽기를 가르치는 도구입니다.
-
-## 왜 렌즈를 셋으로 나눴나
-
-한 사람이 함수를 리뷰하면 자기가 가장 잘 보이는 축으로만 봅니다.
-문법에 밝으면 문법만 보고, 알고리즘에 밝으면 로직만 봅니다.
-학습자에게 필요한 것은 셋 다이고, **셋을 강제로 분리해야 셋 다 나옵니다.**
-
-| 렌즈 | 답하는 질문 | 학습자가 얻는 것 |
-|------|-----------|----------------|
-| **개념** | 왜 이 함수가 있는가 | 다른 코드에 옮겨 쓸 설계 감각 |
-| **문법** | 여기 쓰인 파이썬은 무엇인가 | 검색 가능한 언어 기능 이름 |
-| **로직** | 실제로 무슨 일이 일어나는가 | 실행을 머릿속으로 따라가는 능력 |
-
-세 리뷰가 그대로 합쳐지면 함수 하나에 12줄이 됩니다. 학습자는 그걸 읽지 않습니다.
-그래서 편집 단계가 따로 있고, 편집자의 일은 쓰는 것이 아니라 **덜어내는 것**입니다.
-함수 하나당 최종 6줄이 목표입니다.
-
-## 출력 예시
+## What the output looks like
 
 ```markdown
 ## `load_config(path: str, *, strict: bool = False) -> dict`  L42-58
 
-**개념** — 설정 로딩의 단일 진입점. 호출자는 파일 형식이 JSON인지 YAML인지 몰라도 된다.
-**문법** — `*` 뒤의 `strict`는 keyword-only 인자. `load_config(p, True)` 같은 의미 없는
-           위치 인자 호출을 막는다.
-**동작** — 1) 경로 열기 → 2) JSON 파싱 → 3) 필수 키 검사 → 4) 기본값 병합
-**⚠️ 빈 파일** — `path`가 빈 파일이면 L47 `json.loads("")`에서 `JSONDecodeError`.
-                `strict=False`여도 잡히지 않는다.
+**concept** — Single entry point for config loading. Callers never learn whether
+              the file on disk is JSON or YAML.
+**syntax**  — `strict` sits after `*`, so it is keyword-only. That blocks the
+              meaningless `load_config(p, True)` call at the call site.
+**logic**   — 1) open path → 2) parse JSON → 3) check required keys → 4) merge defaults
+**⚠ empty file** — if `path` is empty, L47 `json.loads("")` raises `JSONDecodeError`.
+                   `strict=False` does not catch it.
 ```
 
-문서 끝에는 **"이 파일에서 가져갈 것" 3개**가 붙습니다.
-개별 함수 리뷰를 다 읽어야만 보이는 패턴이고, 학습자가 통째로 기억할 유일한 부분입니다.
+Every review ends with **"3 things to take away"** — the patterns that only become
+visible after reading all the per-function notes, and the one part a learner is
+expected to remember whole.
 
-## 설치
+> **Output language:** the reviewer prompts currently instruct the agents to write in
+> Korean (identifiers and technical terms stay in English). The block above is
+> translated to show the shape. If you need English output, say so in your request —
+> a first-class language switch is not implemented yet.
 
-### Claude Code
+## Why three lenses
+
+One reviewer reading one function only sees the axis they are strongest on.
+Someone fluent in syntax reviews syntax; someone fluent in algorithms reviews logic.
+A learner needs all three, and **you only get all three if you force them apart.**
+
+| Lens | The question it answers | What the learner walks away with |
+|------|------------------------|----------------------------------|
+| **concept** | Why does this function exist? | Design sense that transfers to other code |
+| **syntax** | What Python is being used here? | Searchable names for language features |
+| **logic** | What actually happens? | The ability to trace execution in their head |
+
+Three reviews concatenated is 12 lines per function, and nobody reads that.
+So there is a separate editing pass whose job is not to write but to **cut**.
+Target: **6 lines per function**, everything else deleted.
+
+## Install in 30 seconds
+
+**Claude Code**
 
 ```bash
 /plugin marketplace add geonhee/pylens
 /plugin install pylens@pylens
 ```
 
-로컬에서 쓰려면:
+From a local clone (`dist/` is committed, so no build step is required):
 
 ```bash
-git clone https://github.com/geonhee/pylens && cd pylens
-python3 scripts/build.py
-# Claude Code 에서
-/plugin marketplace add ./
+git clone https://github.com/geonhee/pylens
+# then, inside Claude Code:
+/plugin marketplace add ./pylens
 /plugin install pylens@pylens
 ```
 
-### Claude Desktop
+**Claude Desktop**
 
 ```bash
 python3 scripts/build.py --platform claude-desktop
+# → dist/claude-desktop-skills-v0.1.0.zip
 ```
 
-`dist/claude-desktop-skills-v*.zip` 을 Settings → Capabilities → Skills 에 업로드합니다.
-Desktop 에는 서브에이전트가 없으므로, 빌드가 에이전트 정의를 스킬 본문 안에 접어 넣습니다.
+Upload the zip in Settings → Capabilities → Skills. Desktop has no subagents, so the
+build folds each agent definition into the skill body instead.
 
-### Codex CLI / Codex Desktop
+**Codex CLI / Codex Desktop**
 
 ```bash
-python3 scripts/build.py --platform codex-cli
-cp dist/codex-cli/prompts/*.md ~/.codex/prompts/
-cat dist/codex-cli/AGENTS.md >> ~/.codex/AGENTS.md   # 또는 프로젝트 AGENTS.md 에
+python3 scripts/build.py --platform codex-cli   # or: --platform codex-desktop
+mkdir -p ~/.codex/prompts
+cp -R dist/codex-cli/prompts/. ~/.codex/prompts/   # copies scripts/ too — the prompts need it
+cat dist/codex-cli/AGENTS.md >> ~/.codex/AGENTS.md
 ```
 
-Codex 에는 스킬 frontmatter 트리거가 없으므로, 빌드가 description 을 프롬프트 첫 문단으로 올립니다.
+Codex has no skill frontmatter triggers, so the build promotes each `description` into
+the first paragraph of the prompt.
 
-## 사용법
+No dependencies anywhere. `python3` 3.9 or newer is the only requirement.
 
-```
-이 파일 리뷰해줘: src/config.py
-```
-
-기본 출력은 **터미널 마크다운**입니다. 파일로 남기려면:
+## Usage
 
 ```
-src/config.py 리뷰해서 파일로 저장해줘        →  reviews/config.md
-src/config.py 리뷰, 출력하고 저장도 해줘      →  둘 다
+review this file for me: src/config.py
 ```
 
-중간 산출물은 `.pylens/{파일명}/` 에 남습니다.
-`"문법 리뷰만 다시 해줘"` 처럼 부분 재실행을 요청하면 해당 렌즈만 다시 돕니다.
-
-## 구조
+Terminal markdown is the default. To keep it:
 
 ```
-pylens/
-├── agents/                        6개 역할 정의 — 단일 소스
-│   ├── py-structure-analyst.md      AST 로 함수 인벤토리 추출
-│   ├── concept-reviewer.md          개념 렌즈
-│   ├── syntax-reviewer.md           문법 렌즈
-│   ├── logic-reviewer.md            로직 렌즈
-│   ├── learner-editor.md            셋을 하나로 압축
-│   └── release-manager.md           버전·배포
-├── skills/                        5개 스킬 — 단일 소스
-│   ├── pylens-review/               오케스트레이터
-│   ├── python-structure-extraction/ AST 추출 + scripts/
-│   ├── three-lens-review/           세 렌즈 공통 규칙
-│   ├── learner-tone/                편집 기준
-│   └── pylens-release/              릴리스 절차
-├── scripts/build.py               agents/ + skills/ → dist/ 4개 플랫폼
-├── dist/                          빌드 산출물 (직접 수정 금지)
-└── VERSION                        버전의 단일 진실
+review src/config.py and save it to a file     →  reviews/config.md
+review src/config.py, print it and save it     →  both
 ```
 
-`agents/` 와 `skills/` 만 손으로 고칩니다.
-`dist/` 를 고치면 다음 빌드에 덮어써지고, 그때 무엇이 사라졌는지 아무도 모릅니다.
+Intermediate artifacts land in `.pylens/{filename}/`, which is what makes partial
+re-runs work — ask for `"redo just the syntax lens"` and only that lens runs again.
 
-## 개발
+## How it works
+
+```
+.pylens/config/
+├── 01_analyst_inventory.json   AST facts: signatures, decorators, calls, branches
+├── 02_concept.md               concept lens
+├── 02_syntax.md                syntax lens        ← these three run in parallel
+├── 02_logic.md                 logic lens
+└── 03_review.md                edited down to 6 lines per function
+```
+
+The inventory is extracted deterministically with `ast`, not by reading the file by eye —
+decorated functions, nested closures, `async def` and class methods get missed otherwise,
+and two reviewers working from two different function lists produce reviews that cannot
+be merged. You can run that step alone:
 
 ```bash
-python3 scripts/build.py --check      # frontmatter·매핑 검증만
-python3 scripts/build.py              # 4개 플랫폼 전체 빌드
 python3 skills/python-structure-extraction/scripts/extract_functions.py FILE.py
 ```
 
-의존성 없음. `python3` 3.9 이상만 있으면 동작합니다.
+## What it does not do
 
-## 릴리스
+- **Does not run your code.** The review is static analysis. pylens does not know what
+  side effects the file under review has.
+- **Does not edit files.** Suggestions appear as code fragments inside the review document.
+- **Does not report what a formatter would fix.** Line length, whitespace and import
+  order belong to `ruff` / `black`.
+- **Does not hunt bugs.** Real bugs get reported when they are found, but finding them
+  is not the goal, and "no findings" is a valid review.
 
-`VERSION` 이 단일 진실이고, `plugin.json`·`marketplace.json`·`dist/**` 의 버전은
-빌드가 채웁니다. 손으로 고치지 않습니다.
+## Repo layout
 
-0.x 구간에서는 파괴적 변경도 minor 로 올립니다 — 0.x 는 공개 API 안정성을 약속하지 않습니다.
+```
+agents/     6 role definitions — the single source
+skills/     5 skills — the single source
+scripts/    build.py: agents/ + skills/ → dist/ for 4 platforms
+dist/       build output (never edit by hand — the next build overwrites it)
+VERSION     the single source of truth for the version number
+```
 
-## 하지 않는 것
+Only `agents/`, `skills/` and `VERSION` are edited by hand. Every version string in
+`plugin.json`, `marketplace.json` and `dist/**` is filled in by the build.
 
-- **대상 코드를 실행하지 않습니다.** 리뷰는 정적 분석입니다. 리뷰 대상이 무슨 부작용을 낼지 모릅니다.
-- **파일을 수정하지 않습니다.** 개선안은 리뷰 문서 안의 코드 조각으로만 보여줍니다.
-- **포매터가 고칠 것을 지적하지 않습니다.** 줄 길이·공백·import 순서는 `ruff`/`black` 의 일입니다.
-- **버그 헌팅을 목표로 하지 않습니다.** 확실한 버그는 보고하지만, 그것이 목적이 아닙니다.
+```bash
+python3 scripts/build.py --check   # validate frontmatter and agent mapping only
+python3 scripts/build.py           # build all 4 platforms
+```
 
-## 라이선스
+CI runs both on Python 3.9 and 3.12 and fails if `dist/` has drifted from the source.
 
-MIT
+## Status
+
+v0.1.0, no users yet. The pipeline runs end to end and CI is green; nothing here has
+been validated against a large or unusual codebase. Bug reports on real files are the
+most useful thing you can send.
+
+See [CHANGELOG.md](CHANGELOG.md) for the release history.
+
+## License
+
+[MIT](LICENSE)
