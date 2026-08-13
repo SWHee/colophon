@@ -1,4 +1,4 @@
-<h1 align="center">pylens</h1>
+<h1 align="center">colophon</h1>
 
 <p align="center">
   Read one Python file through three separate lenses — <b>concept</b>, <b>syntax</b>, <b>logic</b> —<br/>
@@ -18,7 +18,7 @@
   <img alt="version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-informational">
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white">
   <img alt="4 platforms" src="https://img.shields.io/badge/platforms-claude--code%20%7C%20claude--desktop%20%7C%20codex--cli%20%7C%20codex--desktop-6f43e8">
-  <a href=".github/workflows/ci.yml"><img alt="ci" src="https://github.com/SWHee/pylens/actions/workflows/ci.yml/badge.svg"></a>
+  <a href=".github/workflows/ci.yml"><img alt="ci" src="https://github.com/SWHee/colophon/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -27,8 +27,11 @@
 
 ---
 
-A normal code review looks for **things to fix**. pylens looks for **things to learn**.
+A normal code review looks for **things to fix**. colophon looks for **things to learn**.
 It is not a linter and not a bug hunter — it is a reading tutor for code you did not write.
+
+> A *colophon* is the note at the back of a book recording how the book was made —
+> press, typeface, paper, date. This one records how a function was made.
 
 ```
 one file path  →  per-function review
@@ -81,17 +84,17 @@ Target: **6 lines per function**, everything else deleted.
 **Claude Code**
 
 ```bash
-/plugin marketplace add SWHee/pylens
-/plugin install pylens@pylens
+/plugin marketplace add SWHee/colophon
+/plugin install colophon@colophon
 ```
 
 From a local clone (`dist/` is committed, so no build step is required):
 
 ```bash
-git clone https://github.com/SWHee/pylens
+git clone https://github.com/SWHee/colophon
 # then, inside Claude Code:
-/plugin marketplace add ./pylens
-/plugin install pylens@pylens
+/plugin marketplace add ./colophon
+/plugin install colophon@colophon
 ```
 
 **Claude Desktop**
@@ -131,13 +134,13 @@ review src/config.py and save it to a file     →  reviews/config.md
 review src/config.py, print it and save it     →  both
 ```
 
-Intermediate artifacts land in `.pylens/{filename}/`, which is what makes partial
+Intermediate artifacts land in `.colophon/{filename}/`, which is what makes partial
 re-runs work — ask for `"redo just the syntax lens"` and only that lens runs again.
 
 ## How it works
 
 ```
-.pylens/config/
+.colophon/config/
 ├── 01_analyst_inventory.json   AST facts: signatures, decorators, calls, branches
 ├── 02_concept.md               concept lens
 ├── 02_syntax.md                syntax lens        ← these three run in parallel
@@ -156,7 +159,7 @@ python3 skills/python-structure-extraction/scripts/extract_functions.py FILE.py
 
 ## What it does not do
 
-- **Does not run your code.** The review is static analysis. pylens does not know what
+- **Does not run your code.** The review is static analysis. colophon does not know what
   side effects the file under review has.
 - **Does not edit files.** Suggestions appear as code fragments inside the review document.
 - **Does not report what a formatter would fix.** Line length, whitespace and import

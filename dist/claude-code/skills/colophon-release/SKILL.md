@@ -1,10 +1,9 @@
-# pylens-release
-
-**언제 쓰나:** pylens 플러그인의 버전을 올리고 claude-code / claude-desktop / codex-cli / codex-desktop 4개 플랫폼용 배포 산출물을 빌드한다. "릴리스해줘", "버전 올려줘", "배포 준비", "빌드해줘", "새 버전 내자", "CHANGELOG 업데이트", "태그 만들어줘", "플랫폼별로 빌드", "0.2.0으로 올려" 같은 요청에 반드시 이 스킬을 사용하라. 재실행·수정 요청("빌드만 다시", "버전 되돌려", "dist 다시 만들어")도 이 스킬로 처리한다. 리뷰 워크플로우(pylens-review)와는 별개다.
-
+---
+name: colophon-release
+description: colophon 플러그인의 버전을 올리고 claude-code / claude-desktop / codex-cli / codex-desktop 4개 플랫폼용 배포 산출물을 빌드한다. "릴리스해줘", "버전 올려줘", "배포 준비", "빌드해줘", "새 버전 내자", "CHANGELOG 업데이트", "태그 만들어줘", "플랫폼별로 빌드", "0.2.0으로 올려" 같은 요청에 반드시 이 스킬을 사용하라. 재실행·수정 요청("빌드만 다시", "버전 되돌려", "dist 다시 만들어")도 이 스킬로 처리한다. 리뷰 워크플로우(colophon-review)와는 별개다.
 ---
 
-# pylens-release — 버전 관리와 멀티플랫폼 배포
+# colophon-release — 버전 관리와 멀티플랫폼 배포
 
 `release-manager` 역할 하나가 처음부터 끝까지 수행한다 — 서브에이전트가 있으면 그것으로,
 없으면 직접. 릴리스는 순차 절차라 나눌 것이 없다.

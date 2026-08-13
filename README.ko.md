@@ -1,4 +1,4 @@
-<h1 align="center">pylens</h1>
+<h1 align="center">colophon</h1>
 
 <p align="center">
   파이썬 파일 하나를 <b>개념</b> · <b>문법</b> · <b>로직</b> 세 개의 분리된 렌즈로 읽고,<br/>
@@ -18,7 +18,7 @@
   <img alt="version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-informational">
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white">
   <img alt="4 platforms" src="https://img.shields.io/badge/platforms-claude--code%20%7C%20claude--desktop%20%7C%20codex--cli%20%7C%20codex--desktop-6f43e8">
-  <a href=".github/workflows/ci.yml"><img alt="ci" src="https://github.com/SWHee/pylens/actions/workflows/ci.yml/badge.svg"></a>
+  <a href=".github/workflows/ci.yml"><img alt="ci" src="https://github.com/SWHee/colophon/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -27,8 +27,11 @@
 
 ---
 
-일반적인 코드 리뷰는 **고칠 것**을 찾습니다. pylens는 **배울 것**을 찾습니다.
+일반적인 코드 리뷰는 **고칠 것**을 찾습니다. colophon은 **배울 것**을 찾습니다.
 린터도 버그 헌터도 아닙니다 — 내가 쓰지 않은 코드를 읽는 법을 가르치는 도구입니다.
+
+> *콜로폰*은 책 맨 뒤에 그 책이 어떻게 만들어졌는지 — 인쇄소, 활자, 종이, 날짜를
+> 적어두는 간기입니다. 이 도구는 함수가 어떻게 만들어졌는지를 적습니다.
 
 ```
 파일 경로 하나  →  함수별 리뷰
@@ -75,17 +78,17 @@
 **Claude Code**
 
 ```bash
-/plugin marketplace add SWHee/pylens
-/plugin install pylens@pylens
+/plugin marketplace add SWHee/colophon
+/plugin install colophon@colophon
 ```
 
 로컬 클론에서 (`dist/`가 커밋되어 있으므로 빌드 단계가 필요 없습니다):
 
 ```bash
-git clone https://github.com/SWHee/pylens
+git clone https://github.com/SWHee/colophon
 # 이후 Claude Code 안에서:
-/plugin marketplace add ./pylens
-/plugin install pylens@pylens
+/plugin marketplace add ./colophon
+/plugin install colophon@colophon
 ```
 
 **Claude Desktop**
@@ -125,13 +128,13 @@ src/config.py 리뷰해서 파일로 저장해줘        →  reviews/config.md
 src/config.py 리뷰, 출력하고 저장도 해줘      →  둘 다
 ```
 
-중간 산출물은 `.pylens/{파일명}/`에 남고, 이것이 부분 재실행을 가능하게 합니다 —
+중간 산출물은 `.colophon/{파일명}/`에 남고, 이것이 부분 재실행을 가능하게 합니다 —
 `"문법 렌즈만 다시 해줘"`라고 하면 그 렌즈만 다시 돕니다.
 
 ## 동작 방식
 
 ```
-.pylens/config/
+.colophon/config/
 ├── 01_analyst_inventory.json   AST 사실: 시그니처, 데코레이터, 호출, 분기
 ├── 02_concept.md               개념 렌즈
 ├── 02_syntax.md                문법 렌즈        ← 이 셋은 서로 독립
@@ -150,7 +153,7 @@ python3 skills/python-structure-extraction/scripts/extract_functions.py FILE.py
 ## 하지 않는 것
 
 - **코드를 실행하지 않습니다.** 리뷰는 정적 분석입니다. 리뷰 대상 파일이 어떤 부작용을
-  내는지 pylens는 알지 못합니다.
+  내는지 colophon은 알지 못합니다.
 - **파일을 수정하지 않습니다.** 개선안은 리뷰 문서 안의 코드 조각으로만 나타납니다.
 - **포매터가 고칠 것을 보고하지 않습니다.** 줄 길이, 공백, import 순서는 `ruff` / `black`의
   몫입니다.

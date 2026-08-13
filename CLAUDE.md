@@ -1,4 +1,4 @@
-# pylens
+# colophon
 
 ## 하네스: 파이썬 학습 리뷰 + 멀티플랫폼 배포
 
@@ -6,8 +6,8 @@
 그 하네스 자체를 4개 플랫폼용 플러그인으로 버전 관리하며 배포한다.
 
 **트리거:**
-- `.py` 파일 리뷰·설명·학습 요청 → `pylens-review` 스킬
-- 버전 올리기·빌드·배포 요청 → `pylens-release` 스킬
+- `.py` 파일 리뷰·설명·학습 요청 → `colophon-review` 스킬
+- 버전 올리기·빌드·배포 요청 → `colophon-release` 스킬
 - 단순 질문은 직접 응답 가능
 
 **단일 소스 규칙:** `agents/`, `skills/`, `VERSION` 만 손으로 고친다.
@@ -25,7 +25,7 @@ CI 가 `dist/` 와 소스의 동기화를 검사하므로, 빠뜨리면 실패�
 | 2026-08-11 | 중첩 함수 집계 분리 (`_own_body`) | skills/python-structure-extraction | 중첩 함수의 분기·루프가 부모 함수에 이중 집계되던 문제 |
 | 2026-08-11 | 번들 리소스 이름 충돌 시 빌드 실패 | scripts/build.py | Codex 빌드가 여러 스킬 리소스를 한 디렉토리에 모아 조용히 덮어쓸 수 있었음 |
 | 2026-08-11 | 인라인 시 제목 중복 제거 (`_inline_body`) | scripts/build.py | claude-desktop·codex 산출물에 에이전트 제목이 두 번 나오던 문제 |
-| 2026-08-12 | 실행 모드를 플랫폼에 위임, 렌즈 넘김을 파일 기반(`## 넘김`)으로 전환 | skills/pylens-review, agents/* | `TeamCreate`·`SendMessage` 실시간 협의를 전제해 4개 플랫폼 어디서도 실행 불가였음 (적대적 감사 A) |
+| 2026-08-12 | 실행 모드를 플랫폼에 위임, 렌즈 넘김을 파일 기반(`## 넘김`)으로 전환 | skills/colophon-review, agents/* | `TeamCreate`·`SendMessage` 실시간 협의를 전제해 4개 플랫폼 어디서도 실행 불가였음 (적대적 감사 A) |
 | 2026-08-12 | `VERSION` → `plugin.json` 동기화 (`sync_manifests`) | scripts/build.py | VERSION만 올리면 소스 매니페스트가 갱신되지 않아 CI가 확정 실패하던 릴리스 차단 버그 (적대적 감사 B) |
 | 2026-08-12 | 데코레이터를 `source`에 포함, 본문 집계를 `node.body` 기준으로 수정 | skills/python-structure-extraction | 데코레이터를 놓치지 않으려 만든 스크립트가 정작 `source`에서 지우고 호출·분기 집계를 오염시킴 (적대적 감사 B) |
 | 2026-08-12 | 종료 코드 계약 확립 (0/2/3) + 인코딩 처리 | skills/python-structure-extraction | 디렉토리·비UTF8 입력에서 traceback과 함께 rc=1이라 호출 에이전트가 분기 불가 (적대적 감사 B) |

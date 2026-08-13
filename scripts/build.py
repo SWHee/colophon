@@ -29,14 +29,14 @@ JUNK = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
 # Claude Desktop 과 Codex 에는 서브에이전트 개념이 없다.
 # 두 플랫폼에서는 에이전트 정의를 스킬 쪽으로 접어 넣어야 역할 분리가 살아남는다.
 SKILL_AGENTS = {
-    "pylens-review": [
+    "colophon-review": [
         "py-structure-analyst",
         "concept-reviewer",
         "syntax-reviewer",
         "logic-reviewer",
         "learner-editor",
     ],
-    "pylens-release": ["release-manager"],
+    "colophon-release": ["release-manager"],
 }
 
 
@@ -177,7 +177,7 @@ def build_claude_desktop(version):
             "description: {}".format(json.dumps(meta.get("description", ""), ensure_ascii=False)),
             "---",
             "",
-            "<!-- pylens v{} · built for claude-desktop -->".format(version),
+            "<!-- colophon v{} · built for claude-desktop -->".format(version),
             "",
             body.rstrip(),
         ]
@@ -250,7 +250,7 @@ def build_codex(platform, version):
         ]
 
     agents_md = [
-        "# pylens v{} — Codex ({})".format(version, platform),
+        "# colophon v{} — Codex ({})".format(version, platform),
         "",
         "Python 파일 하나를 함수 단위로 개념 / 문법 / 로직 세 렌즈로 리뷰해 학습자에게 전달한다.",
         "",
@@ -304,7 +304,7 @@ def _zip_dir(src, dest):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="pylens 멀티플랫폼 빌드")
+    parser = argparse.ArgumentParser(description="colophon 멀티플랫폼 빌드")
     parser.add_argument("--platform", choices=PLATFORMS, help="하나만 빌드 (생략 시 전체)")
     parser.add_argument("--check", action="store_true", help="빌드하지 않고 소스 검증만")
     args = parser.parse_args()
@@ -367,7 +367,7 @@ def main():
         count = sum(1 for _ in out.rglob("*") if _.is_file())
         print("built  {:<16} {:>3} files  {}".format(platform, count, out.relative_to(ROOT)))
 
-    print("\npylens v{} → {} platform(s)".format(version, len(targets)))
+    print("\ncolophon v{} → {} platform(s)".format(version, len(targets)))
     return 0
 
 

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="pylens: one Python file passes through three review lenses - concept, syntax and logic - and comes out as one compact review, six lines per function.">
-  <title>pylens - three lenses over one Python file</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="colophon: one Python file passes through three review lenses - concept, syntax and logic - and comes out as one compact review, six lines per function.">
+  <title>colophon - three lenses over one Python file</title>
 
   <rect width="1200" height="400" fill="#ffffff"/>
 

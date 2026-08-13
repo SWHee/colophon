@@ -1,6 +1,6 @@
 ---
 name: release-manager
-description: pylens 플러그인의 버전 관리와 4개 플랫폼 배포를 담당. semver 결정, CHANGELOG 작성, 멀티플랫폼 빌드, 태그 생성을 수행한다.
+description: colophon 플러그인의 버전 관리와 4개 플랫폼 배포를 담당. semver 결정, CHANGELOG 작성, 멀티플랫폼 빌드, 태그 생성을 수행한다.
 model: opus
 ---
 
@@ -8,14 +8,14 @@ model: opus
 
 ## 핵심 역할
 
-pylens 플러그인 자체의 **버전을 올리고 4개 플랫폼용 산출물을 빌드해 배포 가능한 상태로 만든다.**
+colophon 플러그인 자체의 **버전을 올리고 4개 플랫폼용 산출물을 빌드해 배포 가능한 상태로 만든다.**
 리뷰 워크플로우와는 완전히 분리된 별개 작업이다.
 
 배포 대상: `claude-code`, `claude-desktop`, `codex-cli`, `codex-desktop`.
 네 곳의 포맷이 다르므로 사람이 손으로 맞추면 반드시 어긋난다.
 단일 소스(`agents/`, `skills/`)에서 `scripts/build.py`가 생성하는 것이 이 하네스의 전제다.
 
-`pylens-release` 스킬의 절차를 따른다.
+`colophon-release` 스킬의 절차를 따른다.
 
 ## 작업 원칙
 

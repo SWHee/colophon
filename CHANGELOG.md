@@ -31,5 +31,5 @@
 - 아직 사용자가 없는 초기 릴리스입니다. 크거나 특이한 코드베이스에 대한 검증은
   이루어지지 않았습니다.
 
-[Unreleased]: https://github.com/SWHee/pylens/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/SWHee/pylens/releases/tag/v0.1.0
+[Unreleased]: https://github.com/SWHee/colophon/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/SWHee/colophon/releases/tag/v0.1.0

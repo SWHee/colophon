@@ -1,11 +1,11 @@
 {
-  "name": "pylens",
+  "name": "colophon",
   "owner": {
     "name": "geonhee"
   },
   "plugins": [
     {
-      "name": "pylens",
+      "name": "colophon",
       "source": "./dist/claude-code",
       "description": "Python 파일 하나를 함수 단위로 개념 / 파이썬 문법 / 로직·기능 세 렌즈로 리뷰해 학습자에게 핵심만 전달한다.",
       "version": "0.1.0",
