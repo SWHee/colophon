@@ -30,3 +30,6 @@ CI 가 `dist/` 와 소스의 동기화를 검사하므로, 빠뜨리면 실패�
 | 2026-08-12 | 데코레이터를 `source`에 포함, 본문 집계를 `node.body` 기준으로 수정 | skills/python-structure-extraction | 데코레이터를 놓치지 않으려 만든 스크립트가 정작 `source`에서 지우고 호출·분기 집계를 오염시킴 (적대적 감사 B) |
 | 2026-08-12 | 종료 코드 계약 확립 (0/2/3) + 인코딩 처리 | skills/python-structure-extraction | 디렉토리·비UTF8 입력에서 traceback과 함께 rc=1이라 호출 에이전트가 분기 불가 (적대적 감사 B) |
 | 2026-08-12 | 영어 README 기본 + 한국어판 분리, 히어로 이미지·뱃지 추가 | README.md, README.ko.md, assets/ | 오픈소스 배포 대상이 영어권이며 3초 안에 가치가 전달되지 않았음 (마케팅 개편 C) |
+| 2026-08-13 | 프로젝트명 colophon 으로 변경, GitHub 공개 배포 | 전체 | py- 접두사가 식별력이 없었음 |
+| 2026-08-13 | 한국어 README 를 기본으로 전환, 영어판 README.en.md 로 분리 | README* | 1차 홍보 대상이 한국 사용자 |
+| 2026-08-13 | Python 3.12 권장 명시 + SyntaxError 안내 메시지 개선 | README*, SKILL.md, extract_functions.py | 파서가 실행 인터프리터 문법까지만 이해해 3.9 에서 match 문 파일이 리뷰 불가 |

@@ -22,7 +22,9 @@
 - claude-code / claude-desktop / codex-cli / codex-desktop 4개 플랫폼 빌드 (`build.py`)
 - `VERSION` 단일 진실 기반 버전 관리와 릴리스 절차
 - 추출 스크립트 종료 코드 계약: `0` 정상 / `2` 파일을 열 수 없음 / `3` `SyntaxError`
-- 영어 README(기본) + 한국어 README, 라이트/다크 히어로 이미지
+- 최소 Python 3.9 (macOS 기본 파이썬에서 설치 없이 동작), 3.12 이상 권장 —
+  파서는 실행 중인 인터프리터가 아는 문법까지만 이해합니다
+- 한국어 README(기본) + 영어 README(`README.en.md`), 라이트/다크 히어로 이미지
 - CI: Python 3.9·3.12 매트릭스, `dist/` 소스 동기화 검사, 종료 코드 계약 검사
 
 ### Notes

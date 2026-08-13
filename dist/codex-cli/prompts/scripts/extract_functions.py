@@ -221,8 +221,11 @@ def main():
         return 2
     except SyntaxError as exc:
         print("파싱 실패 (line {}): {}".format(exc.lineno or "?", exc.msg), file=sys.stderr)
-        print("대상 파일이 현재 파이썬({})보다 새 문법을 쓸 수 있음".format(
-            ".".join(map(str, sys.version_info[:2]))), file=sys.stderr)
+        running = ".".join(map(str, sys.version_info[:2]))
+        print("현재 파이썬: {}. 파서는 자기가 도는 인터프리터가 아는 문법까지만 이해한다 —".format(running),
+              file=sys.stderr)
+        print("대상이 더 새 문법(예: match 는 3.10+)을 쓴다면 새 파이썬으로 다시 실행할 것:", file=sys.stderr)
+        print("  python3.12 {} {}".format(__file__, args.target), file=sys.stderr)
         return 3
 
     payload = json.dumps(result, ensure_ascii=False, indent=2)

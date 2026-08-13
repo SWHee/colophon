@@ -10,7 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # 3.9 는 최소 지원 버전. ast.unparse 가 3.9 에서 들어왔다.
+        # 3.9 = 최소 지원 하한(ast.unparse 도입 버전, macOS 기본 파이썬).
+        # 3.12 = 권장 버전. 둘 다 통과해야 "설치 없이 돌아가고 최신 문법도 읽는다"가 성립한다.
         python-version: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v4
