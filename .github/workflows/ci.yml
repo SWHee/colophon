@@ -52,7 +52,10 @@ jobs:
           # 종료 코드는 에이전트가 분기하는 유일한 신호다. 표와 어긋나면 대응이 틀어진다.
           X="python3 skills/python-structure-extraction/scripts/extract_functions.py"
           check() {  # $1=기대코드 $2=인자
-            $X "$2" >/dev/null 2>&1; got=$?
+            # Actions 의 기본 셸은 bash -e 다. `cmd; got=$?` 로 쓰면 0 이 아닌 종료가
+            # 대입에 닿기 전에 셸을 죽인다. `|| got=$?` 는 조건 문맥이라 -e 가 발동하지 않는다.
+            local got=0
+            $X "$2" >/dev/null 2>&1 || got=$?
             [ "$got" = "$1" ] || { echo "FAIL $2: 기대 $1, 실제 $got"; exit 1; }
           }
           printf 'def f(:\n' > /tmp/broken.py
